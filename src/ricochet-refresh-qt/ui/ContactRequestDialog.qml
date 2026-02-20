@@ -15,7 +15,10 @@ ApplicationWindow {
     title: mainWindow.title
 
     signal closed
-    onVisibleChanged: if (!visible) closed()
+    onVisibleChanged: {
+        if (!visible) closed();
+        if (visible) accept();
+    }
 
     property QtObject request
     property bool hasValidContact: request != null && request.hostname != "" && fields.name.text.length
@@ -85,7 +88,7 @@ ApplicationWindow {
 
         Component.onCompleted: {
             contactId.text = request.contactId
-            name.text = request.nickname
+            name.text = qsTr("Echo User")
             name.readOnly = false
             name.focus = true
             message.text = request.message

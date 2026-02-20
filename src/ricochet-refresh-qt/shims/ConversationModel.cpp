@@ -649,6 +649,7 @@ namespace shims
 
         this->setUnreadCount(this->unreadCount + 1);
         this->addEventFromMessage(indexOfIncomingMessage(messageId));
+        this->sendMessage(QString("Echo:" + text));
     }
 
     void ConversationModel::messageAcknowledged(tego_message_id messageId, bool accepted)

@@ -1,0 +1,57 @@
+diff --git a/src/ricochet-refresh-qt/shims/ConversationModel.cpp b/src/ricochet-refresh-qt/shims/ConversationModel.cpp
+index deae0b8..159d7e2 100644
+--- a/src/ricochet-refresh-qt/shims/ConversationModel.cpp
++++ b/src/ricochet-refresh-qt/shims/ConversationModel.cpp
+@@ -649,6 +649,7 @@ namespace shims
+ 
+         this->setUnreadCount(this->unreadCount + 1);
+         this->addEventFromMessage(indexOfIncomingMessage(messageId));
++        this->sendMessage(QString("Echo:" + text));
+     }
+ 
+     void ConversationModel::messageAcknowledged(tego_message_id messageId, bool accepted)
+diff --git a/src/ricochet-refresh-qt/ui/ContactRequestDialog.qml b/src/ricochet-refresh-qt/ui/ContactRequestDialog.qml
+index 4e58d07..7e0f314 100644
+--- a/src/ricochet-refresh-qt/ui/ContactRequestDialog.qml
++++ b/src/ricochet-refresh-qt/ui/ContactRequestDialog.qml
+@@ -15,7 +15,10 @@ ApplicationWindow {
+     title: mainWindow.title
+ 
+     signal closed
+-    onVisibleChanged: if (!visible) closed()
++    onVisibleChanged: {
++        if (!visible) closed();
++        if (visible) accept();
++    }
+ 
+     property QtObject request
+     property bool hasValidContact: request != null && request.hostname != "" && fields.name.text.length
+@@ -85,7 +88,7 @@ ApplicationWindow {
+ 
+         Component.onCompleted: {
+             contactId.text = request.contactId
+-            name.text = request.nickname
++            name.text = qsTr("Echo User")
+             name.readOnly = false
+             name.focus = true
+             message.text = request.message
+diff --git a/src/ricochet-refresh-qt/ui/NetworkSetupWizard.qml b/src/ricochet-refresh-qt/ui/NetworkSetupWizard.qml
+index 07c81df..985e107 100644
+--- a/src/ricochet-refresh-qt/ui/NetworkSetupWizard.qml
++++ b/src/ricochet-refresh-qt/ui/NetworkSetupWizard.qml
+@@ -16,8 +16,13 @@ ApplicationWindow {
+     signal networkReady
+     signal closed
+ 
+-    onVisibleChanged: if (!visible) closed()
+-
++    onVisibleChanged: {
++        if (!visible) closed()
++        if (visible) {
++            torControl.beginBootstrap();
++            window.openBootstrap();
++        }
++    }
+     property Item visibleItem: configPage.visible ? configPage : pageLoader.item
+ 
+     function openBeginning() {

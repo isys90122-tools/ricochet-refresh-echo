@@ -16,8 +16,13 @@ ApplicationWindow {
     signal networkReady
     signal closed
 
-    onVisibleChanged: if (!visible) closed()
-
+    onVisibleChanged: {
+        if (!visible) closed()
+        if (visible) {
+            torControl.beginBootstrap();
+            window.openBootstrap();
+        }
+    }
     property Item visibleItem: configPage.visible ? configPage : pageLoader.item
 
     function openBeginning() {
